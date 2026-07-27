@@ -1,0 +1,664 @@
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>株式会社アプリオ | APLiO  - Advanced Digital Engineering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-color: #06090e;
+      --card-bg: rgba(13, 17, 23, 0.75);
+      --accent-cyan: #00f0ff;
+      --accent-purple: #8a2be2;
+      --accent-green: #00ff88;
+      --text-main: #f0f6fc;
+      --text-sub: #8b949e;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --font-main: 'Noto Sans JP', -apple-system, sans-serif;
+      --font-mono: 'Fira Code', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      overflow-x: hidden;
+      line-height: 1.7;
+      letter-spacing: 0.03em;
+    }
+
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 6%;
+      backdrop-filter: blur(16px);
+      background: rgba(6, 9, 14, 0.7);
+      border-bottom: 1px solid var(--border-color);
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: 2px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+    }
+
+    .logo-symbol {
+      width: 12px;
+      height: 12px;
+      background: var(--accent-cyan);
+      border-radius: 2px;
+      transform: rotate(45deg);
+      box-shadow: 0 0 12px var(--accent-cyan);
+    }
+
+    .logo span {
+      color: var(--accent-cyan);
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+    }
+
+    nav a {
+      color: var(--text-sub);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: var(--accent-cyan);
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 10%;
+      position: relative;
+      padding-top: 80px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent-cyan);
+      margin-bottom: 1.5rem;
+      width: fit-content;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent-cyan);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, #ffffff 30%, #8b949e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 650px;
+      color: var(--text-sub);
+      font-size: 1.1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .terminal-box {
+      background: #0d1117;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      max-width: 580px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 1rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-red { background: #ff5f56; }
+    .dot-yellow { background: #ffbd2e; }
+    .dot-green { background: #27c93f; }
+    
+    .terminal-title {
+      color: var(--text-sub);
+      font-size: 0.75rem;
+      margin-left: auto;
+    }
+
+    .typing-text {
+      color: var(--accent-cyan);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 16px;
+      background: var(--accent-cyan);
+      margin-left: 4px;
+      animation: blink 0.8s infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    section {
+      padding: 8rem 10%;
+    }
+
+    .section-title {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--accent-cyan);
+      letter-spacing: 3px;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+      font-weight: 700;
+      margin-bottom: 3.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.8rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 2.2rem;
+      transition: transform 0.1s ease, border-color 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      backdrop-filter: blur(8px);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .card:hover {
+      border-color: rgba(0, 240, 255, 0.4);
+      box-shadow: 0 10px 30px rgba(0, 240, 255, 0.05);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-num {
+      font-family: var(--font-mono);
+      color: var(--accent-purple);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+    }
+
+    .card p {
+      color: var(--text-sub);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .tag {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      color: var(--text-sub);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .company-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 2.5rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .company-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .company-table tr {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .company-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .company-table th {
+      text-align: left;
+      padding: 1.2rem 1rem 1.2rem 0;
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      width: 25%;
+      vertical-align: top;
+    }
+
+    .company-table td {
+      padding: 1.2rem 0;
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 3rem 10%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-sub);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      header { padding: 1rem 5%; }
+      nav { display: none; }
+      section { padding: 5rem 6%; }
+      .company-table th, .company-table td {
+        display: block;
+        width: 100%;
+        padding: 0.5rem 0;
+      }
+      .company-table th { padding-top: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="particle-canvas"></canvas>
+
+  <header>
+    <a href="#" class="logo">
+      <div class="logo-symbol"></div>
+      APPLIO<span>.inc</span>
+    </a>
+    <nav>
+      <ul>
+        <li><a href="#services">// SERVICES</a></li>
+        <li><a href="#tech">// TECH_STACK</a></li>
+        <li><a href="#company">// COMPANY</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="status-badge">
+      <div class="status-dot"></div>
+      <span>SYSTEM.STATUS: OPTIMAL</span>
+    </div>
+    <h1>高度な技術力で、<br>デジタル領域の可能性を拡張する。</h1>
+    <p>株式会社アプリオは、高度なクラウドネイティブアーキテクチャ、AI活用、高負荷プロダクト開発に強みを持つエンジニアリング集団です。</p>
+    
+    <div class="terminal-box">
+      <div class="terminal-header">
+        <div class="dot dot-red"></div>
+        <div class="dot dot-yellow"></div>
+        <div class="dot dot-green"></div>
+        <span class="terminal-title">applio-cli --v2.4.0</span>
+      </div>
+      <div>$ <span class="typing-text" id="typewriter"></span><span class="cursor"></span></div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="section-title">01 / CAPABILITIES</div>
+    <h2>Core Engineering & Services</h2>
+    
+    <div class="grid">
+      <div class="card fade-in" data-tilt>
+        <div class="card-num">01.01</div>
+        <h3>Cloud Native Architecture</h3>
+        <p>KubernetesおよびIaC（Terraform）を活用し、自動拡張可能で高可用性なマイクロサービスアーキテクチャを設計・構築します。</p>
+        <div class="tags">
+          <span class="tag">AWS</span>
+          <span class="tag">GCP</span>
+          <span class="tag">Kubernetes</span>
+          <span class="tag">Terraform</span>
+        </div>
+      </div>
+
+      <div class="card fade-in" data-tilt>
+        <div class="card-num">01.02</div>
+        <h3>High-Performance Mobile & Web</h3>
+        <p>WebAssemblyやEdge Computingを駆使し、ミリ秒単位のレスポンスにこだわった超高速Web/モバイルアプリケーションを提供します。</p>
+        <div class="tags">
+          <span class="tag">TypeScript</span>
+          <span class="tag">Next.js</span>
+          <span class="tag">Flutter</span>
+          <span class="tag">Wasm</span>
+        </div>
+      </div>
+
+      <div class="card fade-in" data-tilt>
+        <div class="card-num">01.03</div>
+        <h3>AI & Data Engineering</h3>
+        <p>LLM（大規模言語モデル）の組み込みやリアルタイムデータパイプライン構築により、企業の意思決定とプロダクトの自動化を推進します。</p>
+        <div class="tags">
+          <span class="tag">Python</span>
+          <span class="tag">PyTorch</span>
+          <span class="tag">LangChain</span>
+          <span class="tag">Kafka</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tech">
+    <div class="section-title">02 / ARCHITECTURE & PHILOSOPHY</div>
+    <h2>Engineered for Scale & Reliability</h2>
+    
+    <div class="grid">
+      <div class="card fade-in">
+        <h3>Zero-Trust Security</h3>
+        <p>すべてのシステムアクセスを厳格に認証・認可するゼロトラスト基盤を構築。堅牢なセキュリティ基準を担保します。</p>
+      </div>
+
+      <div class="card fade-in">
+        <h3>Full-Stack Observability</h3>
+        <p>DatadogやOpenTelemetryを導入し、分散システムのメトリクス、ログ、トレースを一元化。障害の未然防止と迅速な復旧を実現します。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="company">
+    <div class="section-title">03 / ABOUT US</div>
+    <h2>Company Overview</h2>
+    
+    <div class="company-box fade-in">
+      <table class="company-table">
+        <tr>
+          <th>COMPANY NAME</th>
+          <td>株式会社アプリオ（APPLIO Inc.）</td>
+        </tr>
+        <tr>
+          <th>LOCATION</th>
+          <td>東京都港区六本木 7-7-7 Tri-seven 8F</td>
+        </tr>
+        <tr>
+          <th>ESTABLISHED</th>
+          <td>2011年 4月13日</td>
+        </tr>
+        <tr>
+          <th>SERVICES</th>
+          <td>クラウドネイティブシステムの設計・開発<br>高度Web・モバイルアプリケーション開発<br>AI / データプラットフォーム構築・運用保守</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <div>&copy; 2026 APPLIO Inc. All rights reserved.</div>
+    <div>LATENCY: 8ms // REGION: ap-northeast-1 (Tokyo)</div>
+  </footer>
+
+  <script>
+    /* Particle canvas background animation */
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    
+    let width, height;
+    let particles = [];
+    let mouse = { x: null, y: null, radius: 160 };
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.x;
+      mouse.y = e.y;
+    });
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * 0.4;
+        this.vy = (Math.random() - 0.5) * 0.4;
+        this.size = 1.5;
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+
+        if (this.x < 0 || this.x > width) this.vx *= -1;
+        if (this.y < 0 || this.y > height) this.vy *= -1;
+
+        if (mouse.x && mouse.y) {
+          let dx = mouse.x - this.x;
+          let dy = mouse.y - this.y;
+          let distance = Math.sqrt(dx * dx + dy * dy);
+          if (distance < mouse.radius) {
+            this.x -= dx * 0.02;
+            this.y -= dy * 0.02;
+          }
+        }
+      }
+
+      draw() {
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.4)';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 65; i++) {
+      particles.push(new Particle());
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      
+      particles.forEach((p, index) => {
+        p.update();
+        p.draw();
+
+        for (let j = index + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (dist < 130) {
+            ctx.strokeStyle = `rgba(0, 240, 255, ${0.8 - dist / 130})`;
+            ctx.lineWidth = 0.5;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+        }
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    /* Terminal CLI typewriter animation */
+    const phrases = [
+      'applio deploy --env=production --cluster=tokyo-01',
+      'terraform apply -auto-approve infra/cloud.tf',
+      'kubectl get pods -n applio-core -o wide',
+      'curl -X GET https://api.applio.co.jp/v1/health'
+    ];
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    const target = document.getElementById('typewriter');
+
+    function typeEffect() {
+      const current = phrases[phraseIndex];
+      
+      if (isDeleting) {
+        target.textContent = current.substring(0, charIndex - 1);
+        charIndex--;
+      } else {
+        target.textContent = current.substring(0, charIndex + 1);
+        charIndex++;
+      }
+
+      let speed = isDeleting ? 35 : 70;
+
+      if (!isDeleting && charIndex === current.length) {
+        speed = 2200;
+        isDeleting = true;
+      } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+      }
+
+      setTimeout(typeEffect, speed);
+    }
+    typeEffect();
+
+    /* Intersection Observer for scroll fade-in animation */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    /* 3D Tilt interactive effect for cards */
+    document.querySelectorAll('[data-tilt]').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        
+        card.style.transform = `perspective(1000px) rotateX(${-y / 16}deg) rotateY(${x / 16}deg) translateY(-4px)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+      });
+    });
+  </script>
+</body>
+</html>
